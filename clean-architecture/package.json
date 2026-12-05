@@ -4,6 +4,8 @@
 	"type": "module",
 	"private": true,
 	"scripts": {
-		"dev": "bun --watch index.ts"
+		"dev": "bun --watch index.ts",
+		"start": "bun --watch index.ts",
+		"test": "bun --watch index.ts"
 	}
 }

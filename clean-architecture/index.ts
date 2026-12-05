@@ -1,1 +1,1 @@
-console.log("Hello via Bun!");
+import "./02-clean-backend/index.ts";

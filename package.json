@@ -4,13 +4,15 @@
 	"type": "module",
 	"workspaces": [
 		"agentic-patterns",
-		"design-patterns"
+		"design-patterns",
+		"clean-architecture"
 	],
 	"scripts": {
 		"dev": "bun --filter agentic-patterns dev",
 		"clean": "rm -rf node_modules */node_modules",
 		"dev:agentic": "bun --filter agentic-patterns dev",
-		"dev:design": "bun run --filter design-patterns dev:monorepo"
+		"dev:design": "bun run --filter design-patterns dev:monorepo",
+		"dev:clean": "bun run --filter clean-architecture dev"
 	},
 	"devDependencies": {
 		"@types/bun": "1.4.2",

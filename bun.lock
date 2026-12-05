@@ -22,6 +22,9 @@
         "zod": "4.6.5",
       },
     },
+    "clean-architecture": {
+      "name": "clean-architecture",
+    },
     "design-patterns": {
       "name": "design-patterns",
     },
@@ -96,6 +99,8 @@
     "ai": ["ai@7.0.137", "", { "dependencies": { "@ai-sdk/gateway": "4.0.110", "@ai-sdk/provider": "4.0.26", "@ai-sdk/provider-utils": "5.0.58" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-JxrPkSQknxIN/gYqS3UQksExS6eWI23QMPBrKMGXeeFHhru6xFtF4MuMq17WaHD+lXPh0lne6H0BM2Z2VMW9EQ=="],
 
     "bun-types": ["bun-types@1.4.2", "", { "dependencies": { "@types/node": "*" } }, "sha512-bxV1FgK7yBIzjRe5zBozIM4Bem11ZJcCXSrjWRG3YWLt8yFDePu4cLjpebO8OvPeIE9trbyPF4fuj3Cia4Fj3w=="],
+
+    "clean-architecture": ["clean-architecture@workspace:clean-architecture"],
 
     "design-patterns": ["design-patterns@workspace:design-patterns"],
 

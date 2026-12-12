@@ -1,17 +1,50 @@
 /*
-  es buena práctica que los casos de uso, y cualquier parte del código en general,
-  siga unos estándares.
+  el caso de uso de aplicación: coordina la creación del usuairo, la 
+  comprobación de duplicados por su email y su guardado. 
+
+  es buena práctica que los casos de uso, y cualquier parte del código en 
+  general siga unos estándares.
 
   en estos casos de uso, si el método va a ser execute(), en todo los demás
   casos de uso que tengas, deberán implementar este método con tal de tener
   un estandar en el código para aquel que lo va a consumir
 */
 
+import { ConflictError } from "../../../shared/domain/errors/domain.errors.ts";
 import { User } from "../../domain/entities/user.entity.ts";
+import type { UserRepository } from "../../domain/repositories/user.repository.ts";
 
 export class RegisterUserUseCase {
+	/*
+    si quieres grabar en memoria no puedes usar el 
+    in-memory del infrastructure porque estás violentando
+    la inversión de dependencias, tienes que hacerlo a través
+    de la ambstracción de domain porque sabes que es la forma 
+    compatible de guardarlo
+  */
+	private readonly repository: UserRepository;
+
+	constructor(repository: UserRepository) {
+		this.repository = repository;
+	}
+
 	async execute(name: string, email: string): Promise<User> {
 		const user = User.create(name, email);
+
+		if (await this.repository.findByEmail(user.email)) {
+			throw new ConflictError("Eamil already exist!");
+		}
+
+		/*
+      puede fallar por lo que tendría que validar o lanzar
+		  otras excepciones si esto pasa
+		
+      Si el repositorio ya traduce los errores, el caso de uso puede dejarlos 
+      pasar tal cual. Usa un try/catch en el caso de uso solo cuando necesites
+      reaccionar al error, por ejemplo deshacer algo, reintentar o lanzar un 
+      error más específico de ese caso de uso
+    */
+		await this.repository.save(user);
 
 		return user;
 	}

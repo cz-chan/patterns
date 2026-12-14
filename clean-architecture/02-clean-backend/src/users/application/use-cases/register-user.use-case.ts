@@ -1,6 +1,9 @@
 /*
   el caso de uso de aplicación: coordina la creación del usuairo, la 
-  comprobación de duplicados por su email y su guardado. 
+  comprobación de duplicados por su email y su guardado.
+  de esta manera hace reutilizable el registro sin conocer HTTP no el
+  almacenamiento concreto, sin este esa secuencia se repartiría entre 
+  los adaptadores
 
   es buena práctica que los casos de uso, y cualquier parte del código en 
   general siga unos estándares.
@@ -29,11 +32,12 @@ export class RegisterUserUseCase {
 	}
 
 	async execute(name: string, email: string): Promise<User> {
-		const user = User.create(name, email);
-
-		if (await this.repository.findByEmail(user.email)) {
+		if (await this.repository.findByEmail(email)) {
 			throw new ConflictError("Eamil already exist!");
 		}
+
+		// solo después de validar si el email no existe creo el usuario
+		const user = User.create(name, email);
 
 		/*
       puede fallar por lo que tendría que validar o lanzar

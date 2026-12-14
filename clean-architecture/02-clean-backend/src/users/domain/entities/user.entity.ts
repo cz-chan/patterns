@@ -23,14 +23,14 @@ export class User {
   */
 	static create(name: string, email: string): User {
 		const cleanName = name.trim();
-		const cleanEmail = name.trim().toLowerCase();
+		const cleanEmail = email.trim().toLowerCase();
 
 		if (!cleanName) throw new ValidationError("The name is mandatory.");
 
 		// el email debería ser validado con regex pero por ahora así
-		if (!email.includes("@"))
+		if (!cleanEmail.includes("@"))
 			throw new ValidationError(
-				"The email is mandatory and it follows the rigth stricture..",
+				"The email is mandatory and it follows the rigth structure.",
 			);
 
 		return new User(cleanName, cleanEmail);

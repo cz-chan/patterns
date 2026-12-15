@@ -26,14 +26,14 @@ Cada una de las feature habrán como mucho 4 directorios:
 
 Clean arch, hexagonal, onion y DDD hablan de casi lo mismo, pero cada una le pone su propio nombre. Cada fila es un mismo concepto (de dentro hacia fuera) y cada celda es cómo se suele llamar la carpeta en esa arquitectura:
 
-| Concepto                                    | Este proyecto                                      | Clean arch (Uncle Bob)                          | Hexagonal (ports & adapters)                    | Onion                       | DDD (capas)                                                    |
-| ------------------------------------------- | -------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- | --------------------------- | -------------------------------------------------------------- |
-| Reglas de negocio                           | `domain/entities/` → `User`                        | `entities/`                                     | `core/domain/`                                  | `domain/model/`             | `domain/model/` (entities, value-objects, aggregates)          |
-| Contrato de lo que la app necesita de fuera | `domain/repositories/` → `UserRepository`          | `use-cases/gateways/` (output ports)            | `ports/out/` (o `ports/driven/`)                | `domain/services/`          | `domain/repositories/`                                         |
-| Acciones que hace la app                    | `application/use-cases/` → `RegisterUserUseCase`   | `use-cases/` (interactors)                      | `core/application/` + `ports/in/` (o `ports/driving/`) | `application/services/` | `application/services/`                                     |
-| Entrada: el mundo te habla                  | `presentation/` (routes, controllers, `.astro`)    | `interface-adapters/controllers/` + `presenters/` | `adapters/in/` (o `adapters/primary/`, `adapters/driving/`) | `ui/` (o `web/`, `api/`) | `presentation/` (o `interfaces/`, `ui/`)                 |
-| Salida: tú le hablas al mundo               | `infrastructure/repositories/` → `InMemoryUserRepository` | `interface-adapters/gateways/`           | `adapters/out/` (o `adapters/secondary/`, `adapters/driven/`) | `infrastructure/`  | `infrastructure/` (persistence, messaging…)                  |
-| Lo de fuera                                 | Express/Hono, SQLite, la API de un LLM…            | `frameworks-drivers/` (o `frameworks/`)         | — (actors: driving / driven)                    | — (fuera de la cebolla)     | — (fuera de las capas)                                         |
+| Concepto                                    | Este proyecto                                             | Clean arch (Uncle Bob)                            | Hexagonal (ports & adapters)                                  | Onion                    | DDD (capas)                                           |
+| ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- | ------------------------ | ----------------------------------------------------- |
+| Reglas de negocio                           | `domain/entities/` → `User`                               | `entities/`                                       | `core/domain/`                                                | `domain/model/`          | `domain/model/` (entities, value-objects, aggregates) |
+| Contrato de lo que la app necesita de fuera | `domain/repositories/` → `UserRepository`                 | `use-cases/gateways/` (output ports)              | `ports/out/` (o `ports/driven/`)                              | `domain/services/`       | `domain/repositories/`                                |
+| Acciones que hace la app                    | `application/use-cases/` → `RegisterUserUseCase`          | `use-cases/` (interactors)                        | `core/application/` + `ports/in/` (o `ports/driving/`)        | `application/services/`  | `application/services/`                               |
+| Entrada: el mundo te habla                  | `presentation/` (routes, controllers, `.astro`)           | `interface-adapters/controllers/` + `presenters/` | `adapters/in/` (o `adapters/primary/`, `adapters/driving/`)   | `ui/` (o `web/`, `api/`) | `presentation/` (o `interfaces/`, `ui/`)              |
+| Salida: tú le hablas al mundo               | `infrastructure/repositories/` → `InMemoryUserRepository` | `interface-adapters/gateways/`                    | `adapters/out/` (o `adapters/secondary/`, `adapters/driven/`) | `infrastructure/`        | `infrastructure/` (persistence, messaging…)           |
+| Lo de fuera                                 | Express/Hono, SQLite, la API de un LLM…                   | `frameworks-drivers/` (o `frameworks/`)           | — (actors: driving / driven)                                  | — (fuera de la cebolla)  | — (fuera de las capas)                                |
 
 Cosas a tener en cuenta al leer la tabla:
 
@@ -80,6 +80,25 @@ presentation es la capa por la que el mundo exterior entra en la app. Qué conti
 - **CLI**: el parser de comandos y lo que se imprime en la terminal.
 
 Si el framework exige una carpeta concreta (por ejemplo `src/pages/` en Astro), los archivos van donde diga el framework y hacen de capa de presentación igualmente. Lo importante no es la carpeta, sino que **domain y application no importen nada del framework, de CSS ni de HTTP**.
+
+## qué tipo de errores pueden haber y cuándo y dónde se validan los errores
+
+Existen 2 tipos de errores:
+
+- **esperados o de negocio**: son las situaciones que sabes que se pueden dar en algún punto. estos necesitas **modelarlos**, es decir, crear clases que los manejen para así poder reutilizarlos.
+  en la mayoría de casos estos mensajes van a ser de tipo 4xx y en el momento que suceden (en la parte de la app concreta) tienes que lanzarlo y mostrárselo al usuario para que sepa que es lo que ha psado.
+
+- **inesperados o técnicos**: son aquellos que no deberían pasar. por lo general van a ser errores 5xx. estos errores tienes que dejarlos subir (\*1) pero no mandárselo al usuario, simplemente informar de que ha habido un _internal server error_ y es en los logs donde envías la información detallada.
+
+En este proyecto, los errores esperados deberán estar en la carpeta `shared/domain/errors`. Domain no sabe qué tipo de error ha pasado en otra parte, simplemente sabe cómo nombrarlos y cuándo
+
+\*1: dejar subir un error significa no capturarlo: no poner try/catch y dejar que el error llegue solo a la función que llamó a la tuya. al hacer el throw la función se corta en ese punto y JS busca un catch, si la funciónactual no lo tiene, mira la que la llamo, si esa tp lo tiene, mira la siguiente más profunda y así hasta encontrar alguno. en caso de no haber, termina sin mostrar nada (cosa que no queremos).
+
+### dónde se valida un error
+
+para saber dónde validarlo necesitas hacerte algunas preguntas sobre el diseño de tu app, cómo funciona esta y cómo lo has estructurado:
+
+1. **depende de cómo llega el dato (HTTP, JSON, CLI...)?**
 
 ---
 

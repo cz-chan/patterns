@@ -85,20 +85,38 @@ Si el framework exige una carpeta concreta (por ejemplo `src/pages/` en Astro), 
 
 Existen 2 tipos de errores:
 
-- **esperados o de negocio**: son las situaciones que sabes que se pueden dar en algún punto. estos necesitas **modelarlos**, es decir, crear clases que los manejen para así poder reutilizarlos.
-  en la mayoría de casos estos mensajes van a ser de tipo 4xx y en el momento que suceden (en la parte de la app concreta) tienes que lanzarlo y mostrárselo al usuario para que sepa que es lo que ha psado.
+- **esperados o de negocio**: son las situaciones que sabes que se pueden dar en algún punto. estos necesitas **modelarlos**, es decir, crear clases que los representen para así poder reutilizarlos.
+  en la mayoría de casos estos mensajes van a ser de tipo 4xx y en el momento que suceden (en la parte de la app concreta) tienes que lanzarlo (lo lanza domain, application o infrastructure) y mostrárselo (lo muestra presentaion) al usuario para que sepa que es lo que ha psado.
 
 - **inesperados o técnicos**: son aquellos que no deberían pasar. por lo general van a ser errores 5xx. estos errores tienes que dejarlos subir (\*1) pero no mandárselo al usuario, simplemente informar de que ha habido un _internal server error_ y es en los logs donde envías la información detallada.
 
-En este proyecto, los errores esperados deberán estar en la carpeta `shared/domain/errors`. Domain no sabe qué tipo de error ha pasado en otra parte, simplemente sabe cómo nombrarlos y cuándo
+En este proyecto, los errores esperados deberán estar en la carpeta `shared/domain/errors`. Domain no sabe qué tipo de error ha pasado en otra parte (no sabe de status codes), simplemente sabe cómo nombrarlos y cuándo hacerlo.
 
-\*1: dejar subir un error significa no capturarlo: no poner try/catch y dejar que el error llegue solo a la función que llamó a la tuya. al hacer el throw la función se corta en ese punto y JS busca un catch, si la funciónactual no lo tiene, mira la que la llamo, si esa tp lo tiene, mira la siguiente más profunda y así hasta encontrar alguno. en caso de no haber, termina sin mostrar nada (cosa que no queremos).
+\*1: dejar subir un error significa no capturarlo: no poner try/catch y dejar que el error llegue solo a la función que llamó a la tuya. al hacer el throw la función se corta en ese punto y JS busca un catch, si la funciónactual no lo tiene, mira la que la llamo, si esa tp lo tiene, mira la siguiente hacia fuera y así hasta encontrar alguno. en caso de no haber, el proceso normalmente se cae e imprime el error en la terminal (cosa que no queremos). tanto los errores técnicos como los de negocio deben subir hasta presentation que es donde se capturan.
 
-### dónde se valida un error
+### dónde y cuándo se valida un error
 
-para saber dónde validarlo necesitas hacerte algunas preguntas sobre el diseño de tu app, cómo funciona esta y cómo lo has estructurado:
+para saber dónde validarlo necesitas hacerte algunas preguntas sobre el diseño de tu app, cómo funciona esta y cómo lo has estructurado aunque la idea clave es que **valida cada cosa en la capa más interna que tenga información para saber aquello que necesita ser validado**. Por eso en muchos casos hay diversas validaciones en la mayoría de capas pero casi siempre es presentation la que captura y muestra los errores con try/catch. En caso de ser un error inesperado también mostrará un error _Internal server error_ (5xx).
 
-1. **depende de cómo llega el dato (HTTP, JSON, CLI...)?**
+Dónde se va a validar un dato dependerá de la información a evaluar porque validará la capa que conozca la información y las reglas con la que va a ser contrastado.
+
+Las validaciones siempre se hacen justo antes de la acción que necesita que el dato sea correcto, por ejemplo validar si un nombre o un email si son correctos antes de crear el usuario.
+
+Un ejemplo del manejo de los errores en cada una de las capas podría ser:
+
+- **domain**: a la hora de crear un usuario, comprobar que el nombre sigue unas reglas concretas (más de 2 caracteres y empezar por una letra) o si el email tiene la estructura correcta de email (con un regex).
+
+  esta validación se hace en domain porque es una **regla de negocio**, nuestro producto funciona con nombres y emails, si no son como quiero, no podemos crear un usuario.
+
+- **application**:
+
+- **infrastructure**: esta es la capa externa que conoce otros productos. esta capa se comunica con otros productos (ella inicia la conversación) y es la que valida cómo llega la información y la transforma a cómo le hace falta al producto ya que esta tiene acceso a domain (importa las reglas de negocio) para así obtener la forma de los datos indicados. por ejemplo, esta capa es la que se encarga de llamar a una api externa y traduce sus datos a la forma en la que mi producto los entiende.
+
+  infra tb puede traducir errores tanto de negocio (un email está duplicado y lo transforma a ConflictError) o inesperados como sería el de una conexión a la db caida que en este caso, lo dejaría subir para que fuera presentation quién lo muesta como _internal server error_.
+
+- **presentation**: esta la otra capa externa que también valida aquello cosas del mundo exterior pero en este caso que viene del mundo exterior hacia el producto, es decir, valida todo dato que se inicia desde el mundo exterior y quiere entrar en el producto (le pide algo al producto).
+
+  aclaro que la conversación la empieza el exterior porque infra tb conoce el mundo exterior pero es el producto el que inicia la conversación (pide algo). por ejemplo, un esquema de zod validando los campos de un json que estamos esperando.
 
 ---
 

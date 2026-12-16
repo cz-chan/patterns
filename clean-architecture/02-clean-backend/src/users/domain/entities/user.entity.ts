@@ -27,7 +27,13 @@ export class User {
 
 		if (!cleanName) throw new ValidationError("The name is mandatory.");
 
-		// el email debería ser validado con regex pero por ahora así
+		/*
+			el email debería ser validado con regex pero por ahora así está bien para que fallen cosas
+			
+		 	un validador simplre sería:
+			const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+			if (!EMAIL_REGEX.test(cleanEmail)) {...}
+		*/
 		if (!cleanEmail.includes("@"))
 			throw new ValidationError(
 				"The email is mandatory and it follows the rigth structure.",

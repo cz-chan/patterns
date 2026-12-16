@@ -42,4 +42,23 @@ describe("user entity", () => {
 			),
 		);
 	});
+
+	it('accept an email if it contains at least one "@"', () => {
+		const user = User.create("ana", "a@b");
+		const user2 = User.create("ana", "@");
+
+		expect(user.email).toBeTruthy();
+		expect(user2.email).toBeTruthy();
+	});
+
+	it("reject the user modify its data in runtime", () => {
+		/*
+			el Reflect permite modificar los objetos y este retonra trur o false
+			name o email son los nombres de los campos que tiene User
+
+			dan false gracias al Object.freeze(this); del user entity
+		*/
+		expect(Reflect.set(User, "name", "Juan")).toBeFalsy();
+		expect(Reflect.set(User, "email", "otro@example.com")).toBeFalsy();
+	});
 });

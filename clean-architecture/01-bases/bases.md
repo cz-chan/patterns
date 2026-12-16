@@ -108,9 +108,13 @@ Un ejemplo del manejo de los errores en cada una de las capas podría ser:
 
   esta validación se hace en domain porque es una **regla de negocio**, nuestro producto funciona con nombres y emails, si no son como quiero, no podemos crear un usuario.
 
-- **application**:
+- **application**: es la capa orquestadora, su función es controlar qué es lo que se puede hacer y validar los datos para que se haga de manera correcta. si domain son las reglas de negocio, esto es cómo se comporta el producto validando por el camino aquellos elementos que, aún pasando los controles del mundo exterior (los adapters (infra y present)) para tener un formato correcto, depende de lo que ya existe en la app y hay que consultarlo.
 
-- **infrastructure**: esta es la capa externa que conoce otros productos. esta capa se comunica con otros productos (ella inicia la conversación) y es la que valida cómo llega la información y la transforma a cómo le hace falta al producto ya que esta tiene acceso a domain (importa las reglas de negocio) para así obtener la forma de los datos indicados. por ejemplo, esta capa es la que se encarga de llamar a una api externa y traduce sus datos a la forma en la que mi producto los entiende.
+  un ejemplo de esto sería a la hora de registrar un usuario, domain le dice qué es lo que tieine que tener el usuario, presentation valida que los campos necesario que introduce sean válidos y cuando llega a application, esta tiene que preguntar al repository si el email ya existe.
+
+  se hace en este punto porque es la capa más interna que puede hacerlo ya que application (use cases) conoce al repository. el repository es el contrato con el que la app guarda y busca entidades sin saber dónde ni cómo se almacenan. hace falta para que los casos de uso puedan usar los datos sin depender de una tecnología concreta.
+
+- **infrastructure**: esta es la capa externa que conoce otros productos. se comunica con otros productos (ella inicia la conversación) y es la que valida cómo llega la información y la transforma a cómo le hace falta al producto ya que esta tiene acceso a domain (importa las reglas de negocio) para así obtener la forma de los datos indicados. por ejemplo, esta capa es la que se encarga de llamar a una api externa y traduce sus datos a la forma en la que mi producto los entiende.
 
   infra tb puede traducir errores tanto de negocio (un email está duplicado y lo transforma a ConflictError) o inesperados como sería el de una conexión a la db caida que en este caso, lo dejaría subir para que fuera presentation quién lo muesta como _internal server error_.
 

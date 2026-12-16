@@ -1,7 +1,7 @@
 /*
   el caso de uso de aplicación: coordina la creación del usuairo, la 
   comprobación de duplicados por su email y su guardado.
-  de esta manera hace reutilizable el registro sin conocer HTTP no el
+  de esta manera hace reutilizable el registro sin conocer HTTP o el
   almacenamiento concreto, sin este esa secuencia se repartiría entre 
   los adaptadores
 
@@ -24,6 +24,12 @@ export class RegisterUserUseCase {
     la inversión de dependencias, tienes que hacerlo a través
     de la ambstracción de domain porque sabes que es la forma 
     compatible de guardarlo
+
+    si yo usase el InMemoryUserRepository estaría anclando este RegisterUser
+    a un tipo concreto de registro (en memoria) por lo que si quiero que sea
+    ajeno a todos y reutilizable por cualquier repository, necesito usar el 
+    repository que está en domain que sería el blueprint de qué puede hacer 
+    un user repository
   */
 	private readonly repository: UserRepository;
 
@@ -32,21 +38,20 @@ export class RegisterUserUseCase {
 	}
 
 	async execute(name: string, email: string): Promise<User> {
+		/* 
+      validamos aquí porqeu es la capa más interna donde se puede hacer
+      domain no puede pq no sabe si existe o no, solo sabe cómo luce
+		*/
 		if (await this.repository.findByEmail(email)) {
-			throw new ConflictError("Eamil already exist!");
+			throw new ConflictError(`Email '${email}' already exist!`);
 		}
 
 		// solo después de validar si el email no existe creo el usuario
 		const user = User.create(name, email);
 
 		/*
-      puede fallar por lo que tendría que validar o lanzar
-		  otras excepciones si esto pasa
-		
-      Si el repositorio ya traduce los errores, el caso de uso puede dejarlos 
-      pasar tal cual. Usa un try/catch en el caso de uso solo cuando necesites
-      reaccionar al error, por ejemplo deshacer algo, reintentar o lanzar un 
-      error más específico de ese caso de uso
+      al crear el usuario puede fallar por lo que tendría que validar 
+      o lanzar otras excepciones si esto pasa
     */
 		await this.repository.save(user);
 

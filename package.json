@@ -5,7 +5,8 @@
 	"workspaces": [
 		"agentic-patterns",
 		"design-patterns",
-		"clean-architecture"
+		"clean-architecture",
+		"clean-architecture/02-clean-backend"
 	],
 	"scripts": {
 		"dev": "bun --filter agentic-patterns dev",

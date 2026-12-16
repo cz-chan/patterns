@@ -4,11 +4,8 @@
 	"type": "module",
 	"private": true,
 	"scripts": {
-		"dev": "bun --watch index.ts",
-		"start": "bun --watch index.ts",
-		"test": "bun --watch index.ts"
-	},
-	"devDependencies": {
-		"vitest": "5.1.2"
+		"dev:backend": "bun --filter clean-backend dev",
+		"start:beckend": "bun --filter clean-backend start",
+		"test:backend": "bun --filter clean-backend test"
 	}
 }

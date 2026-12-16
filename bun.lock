@@ -24,6 +24,9 @@
     },
     "clean-architecture": {
       "name": "clean-architecture",
+    },
+    "clean-architecture/02-clean-backend": {
+      "name": "clean-backend",
       "devDependencies": {
         "vitest": "5.1.2",
       },
@@ -160,6 +163,8 @@
     "chai": ["chai@6.3.0", "", {}, "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="],
 
     "clean-architecture": ["clean-architecture@workspace:clean-architecture"],
+
+    "clean-backend": ["clean-backend@workspace:clean-architecture/02-clean-backend"],
 
     "design-patterns": ["design-patterns@workspace:design-patterns"],
 

@@ -52,13 +52,14 @@ describe("user entity", () => {
 	});
 
 	it("reject the user modify its data in runtime", () => {
+		const user = User.create("ana", "ana@google.com");
 		/*
 			el Reflect permite modificar los objetos y este retonra trur o false
 			name o email son los nombres de los campos que tiene User
 
 			dan false gracias al Object.freeze(this); del user entity
 		*/
-		expect(Reflect.set(User, "name", "Juan")).toBeFalsy();
-		expect(Reflect.set(User, "email", "otro@example.com")).toBeFalsy();
+		expect(Reflect.set(user, "name", "Juan")).toBeFalsy();
+		expect(Reflect.set(user, "email", "otro@example.com")).toBeFalsy();
 	});
 });

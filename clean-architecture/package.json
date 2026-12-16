@@ -5,7 +5,7 @@
 	"private": true,
 	"scripts": {
 		"dev:backend": "bun --filter clean-backend dev",
-		"start:beckend": "bun --filter clean-backend start",
+		"start:backend": "bun --filter clean-backend start",
 		"test:backend": "bun --filter clean-backend test"
 	}
 }

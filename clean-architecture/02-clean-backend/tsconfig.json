@@ -1,0 +1,8 @@
+{
+	// extiene del config que está en patterns que es el general ya que es un monorepo
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"erasableSyntaxOnly": true
+	},
+	"include": ["index.ts", "src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+}

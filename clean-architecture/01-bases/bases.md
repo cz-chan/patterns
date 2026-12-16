@@ -122,6 +122,10 @@ Un ejemplo del manejo de los errores en cada una de las capas podría ser:
 
   aclaro que la conversación la empieza el exterior porque infra tb conoce el mundo exterior pero es el producto el que inicia la conversación (pide algo). por ejemplo, un esquema de zod validando los campos de un json que estamos esperando.
 
+## tests
+
+cuando vayas a hacer tests tienes que tener en cuenta de pensar los test para que comprueben **todos** los posibles caminos a los que se puede ir desde ese archivo, desde los lugares correctos hasta los errores con sus respectivos _throws_ y mensajes.
+
 ---
 
 Este curso es: [clean arch de Devtalles](https://cursos.devtalles.com/courses/arquitectura-limpia-ai)

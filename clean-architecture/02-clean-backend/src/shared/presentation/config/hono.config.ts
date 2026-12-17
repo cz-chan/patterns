@@ -19,6 +19,8 @@ export function createHonoApp(userRoutes: Hono) {
 
 	app.route("/", userRoutes);
 
+	// esta ruta notFound es la ruta 'comodin' ya que cualquier ruta que no sea
+	// las que tengo dará un 404
 	app.notFound((c) => c.json({ error: "Route not found" }, 404));
 
 	// aquí se hará el manejo de los errores

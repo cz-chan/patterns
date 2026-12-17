@@ -7,5 +7,8 @@
 		"dev:backend": "bun --filter clean-backend dev",
 		"start:backend": "bun --filter clean-backend start",
 		"test:backend": "bun --filter clean-backend test"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
 	}
 }

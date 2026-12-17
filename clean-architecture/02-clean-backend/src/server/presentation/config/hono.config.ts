@@ -13,17 +13,35 @@
 */
 
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+
+import { errorHandler } from "../http/error-handler.ts";
 
 export function createHonoApp(userRoutes: Hono) {
 	const app = new Hono();
 
+	/** 1. middlewares: antes de las rutas */
+	// configuración para establecer un tamaño de body
+	app.use(
+		bodyLimit({
+			maxSize: 64 * 1024,
+			onError: (context) =>
+				context.json({ error: "Body exceeds the 64 KiB limit" }, 413),
+		}),
+	);
+
+	/** 2. rutas */
 	app.route("/", userRoutes);
 
-	// esta ruta notFound es la ruta 'comodin' ya que cualquier ruta que no sea
-	// las que tengo dará un 404
-	app.notFound((c) => c.json({ error: "Route not found" }, 404));
+	/** 3. casos especiales: el orden da igual */
+	// los casos especiales podrían ser errores
 
-	// aquí se hará el manejo de los errores
+	/*
+		esta ruta notFound es la ruta 'comodin' ya que cualquier ruta que no sea
+		las que tengo dará un 404
+	*/
+	app.notFound((c) => c.json({ error: "Route not found" }, 404));
+	app.onError(errorHandler); // sin paréntesis pq hono la llama cuando le haga falta
 
 	return app;
 }

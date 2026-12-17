@@ -10,8 +10,8 @@
 
 import { Hono } from "hono";
 
-import { createHonoApp } from "./shared/presentation/config/hono.config.ts";
-import { createPublicRouter } from "./shared/presentation/routes/public.routes.ts";
+import { createHonoApp } from "./server/presentation/config/hono.config.ts";
+import { createPublicRouter } from "./server/presentation/routes/public.routes.ts";
 
 export function createApp() {
 	const router = new Hono();

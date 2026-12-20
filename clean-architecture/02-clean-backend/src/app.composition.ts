@@ -15,6 +15,7 @@ import { createPublicRouter } from "./server/presentation/routes/public.routes.t
 import { InMemoryUserRepository } from "./users/infrastructure/repositories/in-memory.user-respository.ts";
 import { RegisterUserUseCase } from "./users/application/use-cases/register-user.use-case.ts";
 import { RegisterUserController } from "./users/presentation/controllers/register-user.controller.ts";
+import { createUserRouter } from "./users/presentation/routes/user.routes.ts";
 
 export function createApp() {
 	/*
@@ -49,6 +50,7 @@ export function createApp() {
 
 	const router = new Hono();
 
+	//* RUTAS DE LA APP
 	/*
     aquí se harán uso de las rutas.
 
@@ -56,6 +58,9 @@ export function createApp() {
     en hono este último se usa para los middlewares y sería: router.use(middleware())
   */
 	router.route("/", createPublicRouter());
+
+	// aquí es donde se crea la ruta de /user
+	router.route("/users", createUserRouter(registerUserController));
 
 	// este return siempre debe ser el último en estar si quiero que coja todas las rutas creadas arriba
 	return createHonoApp(router);

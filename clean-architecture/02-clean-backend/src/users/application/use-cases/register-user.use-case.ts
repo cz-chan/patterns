@@ -37,6 +37,7 @@ export class RegisterUserUseCase {
 		this.repository = repository;
 	}
 
+	// si le pongo a un caso de uso execute TODOS los casos de uso deberán compartir el nombre
 	async execute(name: string, email: string): Promise<User> {
 		/* 
       validamos aquí porqeu es la capa más interna donde se puede hacer

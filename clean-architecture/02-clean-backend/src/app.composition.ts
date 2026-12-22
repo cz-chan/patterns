@@ -31,6 +31,7 @@ export function createApp() {
   */
 
 	//* repositories
+	// el repositorio es el encargado de guardar el usuario y buscarlo por el email (en esta app)
 	const userRepository = new InMemoryUserRepository(); // este se podrán cambiar cuando use otros repositoreis
 
 	//* use cases

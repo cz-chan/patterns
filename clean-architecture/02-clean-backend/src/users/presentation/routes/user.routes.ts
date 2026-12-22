@@ -23,6 +23,8 @@ export function createUserRouter(
 	const app = new Hono();
 
 	/*
+    * CREACIÓN DEL USUARIO (la petición pide los datos, el controler saber cómo crearlo)
+
     los users necesitan una petición POST pq va a ser
     la creación de un usuario.
 
@@ -65,6 +67,13 @@ export function createUserRouter(
 			return context.json(user, 201);
 		},
 	);
+
+	// la ruta del getByEmail y aquí SÍ puedo usar el :email pq voy a usarlo como parámetro
+	app.get("/:emailes", (context) => {
+		const email = context.req.param("email");
+
+		return context.json({ error: "method not implemented!" }, 501);
+	});
 
 	/*
     como solo aceptados un POST, cualquier otra petición tiene

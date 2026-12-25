@@ -20,6 +20,7 @@ import { HTTPException } from "hono/http-exception";
 import {
 	ConflictError,
 	ValidationError,
+	NotFoundError,
 } from "../../../shared/domain/errors/domain.errors.ts";
 
 // en hono no necesito una función next() (no la hay) pq ya devuelve la respuesta
@@ -30,6 +31,10 @@ export const errorHandler: ErrorHandler = (error, context) => {
 
 	if (error instanceof ConflictError) {
 		return context.json({ error: error.message }, 409);
+	}
+
+	if (error instanceof NotFoundError) {
+		return context.json({ error: error.message }, 404);
 	}
 
 	if (error instanceof HTTPException) {

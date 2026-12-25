@@ -22,8 +22,10 @@ export class User {
     y qué validaciones han pasado
   */
 	static create(name: string, email: string): User {
-		const cleanName = name.trim();
-		const cleanEmail = email.trim().toLowerCase();
+		const cleanName = User.normalizeName(name);
+		// const cleanName = name.trim();
+		// const cleanEmail = email.trim().toLowerCase(); // lo hacemos norma
+		const cleanEmail = User.normalizeEmail(email);
 
 		if (!cleanName) throw new ValidationError("The name is mandatory.");
 
@@ -40,5 +42,19 @@ export class User {
 			);
 
 		return new User(cleanName, cleanEmail);
+	}
+
+	static normalizeEmail(email: string): string {
+		return email.trim().toLowerCase();
+	}
+
+	static normalizeName(name: string): string {
+		if (name.length < 2) {
+			throw new ValidationError(
+				"Name is mandatory and should contain at least 2 characteres!",
+			);
+		}
+
+		return name.trim().toLowerCase();
 	}
 }

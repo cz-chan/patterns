@@ -16,6 +16,8 @@ import { InMemoryUserRepository } from "./users/infrastructure/repositories/in-m
 import { RegisterUserUseCase } from "./users/application/use-cases/register-user.use-case.ts";
 import { RegisterUserController } from "./users/presentation/controllers/register-user.controller.ts";
 import { createUserRouter } from "./users/presentation/routes/user.routes.ts";
+import { FindUserByEmailContoller } from "./users/presentation/controllers/find-user-by-email.controller.ts";
+import { FindUserByEmailUseCase } from "./users/application/use-cases/find-user-by-email.use-case.ts";
 
 export function createApp() {
 	/*
@@ -36,6 +38,7 @@ export function createApp() {
 
 	//* use cases
 	const resgisterUserUseCase = new RegisterUserUseCase(userRepository); // gracias a la abstracción el register user necesita un userRepository (una instancia de) pero le da igual que sea in memory, sqlite, mongo...
+	const findUserByEmailUseCase = new FindUserByEmailUseCase(userRepository);
 
 	//* controladores (en backend: un controlador recibe la solicitud y retorna respuesta)
 	const registerUserController = new RegisterUserController(
@@ -47,6 +50,9 @@ export function createApp() {
       de esta forma hay un controler por caso de uso y puede ser más fácil de ver
     */
 		resgisterUserUseCase,
+	);
+	const findUserByEmailController = new FindUserByEmailContoller(
+		findUserByEmailUseCase,
 	);
 
 	const router = new Hono();
@@ -61,7 +67,10 @@ export function createApp() {
 	router.route("/", createPublicRouter());
 
 	// aquí es donde se crea la ruta de /user
-	router.route("/users", createUserRouter(registerUserController));
+	router.route(
+		"/users",
+		createUserRouter(registerUserController, findUserByEmailController),
+	);
 
 	// este return siempre debe ser el último en estar si quiero que coja todas las rutas creadas arriba
 	return createHonoApp(router);

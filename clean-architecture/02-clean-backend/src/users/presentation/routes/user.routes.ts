@@ -5,6 +5,7 @@ import { requireJson } from "../../../server/presentation/http/require-json.midd
 import { validateBody } from "../../../server/presentation/http/validate-body.middleware.ts";
 import { registerUserSchema } from "../schemas/register-user.schema.ts";
 import type { RegisterUserController } from "../controllers/register-user.controller.ts";
+import type { FindUserByEmailContoller } from "../controllers/find-user-by-email.controller.ts";
 
 export function createUserRouter(
 	/*
@@ -19,6 +20,7 @@ export function createUserRouter(
 
 	*/
 	registerUserController: RegisterUserController,
+	findUserByEmailController: FindUserByEmailContoller,
 ) {
 	const app = new Hono();
 
@@ -69,10 +71,12 @@ export function createUserRouter(
 	);
 
 	// la ruta del getByEmail y aquí SÍ puedo usar el :email pq voy a usarlo como parámetro
-	app.get("/:emailes", (context) => {
-		const email = context.req.param("email");
+	app.get("/:email", async (context) => {
+		const email = context.req.param("email") ?? "";
 
-		return context.json({ error: "method not implemented!" }, 501);
+		const user = await findUserByEmailController.handle(email);
+
+		return context.json(user, 200);
 	});
 
 	/*
